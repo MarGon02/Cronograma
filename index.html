@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cronograma de Desarrollo</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1 class="sg">
+        <span class="accent-icon">■</span>
+        <span id="app-title" contenteditable="true" spellcheck="false"
+              onblur="App.updateTitle(this.textContent)"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">Cronograma de Desarrollo</span>
+      </h1>
+      <p id="stats"></p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="App.saveJSON()">💾 Guardar</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('load-json').click()">📂 Cargar</button>
+      <button class="btn btn-danger" onclick="App.exportPDF()">📄 PDF</button>
+      <button class="btn btn-success" onclick="App.exportExcel()">📥 Excel</button>
+      <button class="btn btn-primary" onclick="App.openSprintModal()">+ Sprint</button>
+    </div>
+  </div>
+  <input type="file" id="load-json" accept=".json" style="display:none" onchange="App.loadJSON(this)">
+
+  <!-- Leyenda -->
+  <div class="legend" id="legend-items"></div>
+
+  <!-- Gantt Chart -->
+  <div class="gantt-wrap">
+    <div class="left-panel">
+      <div class="hdr-placeholder" style="height:32px"></div>
+      <div class="hdr-placeholder" style="height:36px"></div>
+      <div class="col-hdr"><span>Sprint / Actividad</span></div>
+      <div id="left-rows"></div>
+    </div>
+    <div class="right-panel" id="right-panel">
+      <div id="timeline-inner">
+        <div class="month-hdr" id="month-hdr"></div>
+        <div class="week-hdr" id="week-hdr"></div>
+        <div class="day-hdr" id="day-hdr"></div>
+        <div id="right-rows" style="position:relative"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo Sprint -->
+  <div class="modal-overlay hidden" id="sprint-modal" onclick="App.closeSprintModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="sg">Nuevo Sprint</h3>
+      <div class="field">
+        <label>Nombre del Sprint</label>
+        <input id="sprint-name" placeholder="Sprint 4 - Fase 4: ...">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="App.closeSprintModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="App.addSprint()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Sprint -->
+  <div class="modal-overlay hidden" id="edit-sprint-modal" onclick="App.closeEditSprintModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="sg">Editar Sprint</h3>
+      <div class="field">
+        <label>Nombre del Sprint</label>
+        <input id="edit-sprint-name">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="App.closeEditSprintModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="App.saveSprint()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Agregar / Editar Actividad -->
+  <div class="modal-overlay hidden" id="act-modal" onclick="App.closeActModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="sg" id="act-modal-title">Nueva Actividad</h3>
+      <div class="field">
+        <label>Descripción</label>
+        <input id="act-desc" placeholder="Ej: Desarrollo del módulo de pagos">
+      </div>
+      <div class="field">
+        <label>Responsable</label>
+        <input id="act-resp" placeholder="Ej: Carlos">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Fecha inicio</label>
+          <input type="date" id="act-start">
+        </div>
+        <div class="field">
+          <label>Fecha fin</label>
+          <input type="date" id="act-end">
+        </div>
+      </div>
+      <div class="field">
+        <label>Estado</label>
+        <select id="act-status"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="App.closeActModal()">Cancelar</button>
+        <button class="btn btn-primary" id="act-modal-btn" onclick="App.saveActivity()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden: status select for edit (used by app.js buildStatusOptions) -->
+  <select id="edit-act-status" style="display:none"></select>
+
+  <script src="js/config.js"></script>
+  <script src="js/gantt.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
